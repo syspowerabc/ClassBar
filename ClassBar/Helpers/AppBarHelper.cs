@@ -1,0 +1,209 @@
+﻿using System.Runtime.InteropServices;
+using Avalonia.Controls;
+
+namespace ClassBar.Helpers;
+
+#region Windows API Constants
+public static class AppBarConstants
+{
+    public const int ABM_NEW = 0x00000000;
+    public const int ABM_REMOVE = 0x00000001;
+    public const int ABM_QUERYPOS = 0x00000002;
+    public const int ABM_SETPOS = 0x00000003;
+    public const int ABM_GETSTATE = 0x00000004;
+    public const int ABM_GETTASKBARPOS = 0x00000005;
+    public const int ABM_ACTIVATE = 0x00000006;
+    public const int ABM_GETAUTOHIDEBAR = 0x00000007;
+    public const int ABM_SETAUTOHIDEBAR = 0x00000008;
+    public const int ABM_WINDOWPOSCHANGED = 0x00000009;
+    public const int ABM_SETSTATE = 0x0000000A;
+
+    public const int ABE_LEFT = 0;
+    public const int ABE_TOP = 1;
+    public const int ABE_RIGHT = 2;
+    public const int ABE_BOTTOM = 3;
+
+    public const int WM_ACTIVATE = 0x0006;
+    public const int WM_WINDOWPOSCHANGED = 0x0047;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+public struct APPBARDATA
+{
+    public int cbSize;
+    public IntPtr hWnd;
+    public int uCallbackMessage;
+    public int uEdge;
+    public RECT rc;
+    public int lParam;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+public struct RECT
+{
+    public int Left;
+    public int Top;
+    public int Right;
+    public int Bottom;
+}
+
+public static class NativeMethods
+{
+    [DllImport("shell32.dll", SetLastError = true)]
+    public static extern IntPtr SHAppBarMessage(int dwMessage, ref APPBARDATA pData);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern IntPtr SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter,
+        int X, int Y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll")]
+    public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+}
+#endregion
+
+public class AppBarHelper : IDisposable
+{
+    private readonly Window _window;
+    private IntPtr _hwnd;
+    private APPBARDATA _appBarData;
+    private bool _registered;
+
+    public AppBarHelper(Window window)
+    {
+        _window = window;
+        // 获取窗口句柄（Avalonia 11+ 方式）
+        var handle = window.TryGetPlatformHandle();
+        if (handle == null || handle.Handle == IntPtr.Zero)
+            throw new InvalidOperationException("无法获取窗口句柄。");
+        _hwnd = handle.Handle;
+
+        // 订阅窗口关闭事件，确保移除 AppBar
+        _window.Closed += (s, e) => Unregister();
+    }
+
+    public void Register(int edge = AppBarConstants.ABE_TOP, int width = 0, int height = 50)
+    {
+        if (_registered) return;
+
+        // 初始化 APPBARDATA
+        _appBarData = new APPBARDATA
+        {
+            cbSize = Marshal.SizeOf<APPBARDATA>(),
+            hWnd = _hwnd,
+            uEdge = edge,
+            rc = new RECT()
+        };
+
+        // 发送 ABM_NEW
+        var result = NativeMethods.SHAppBarMessage(AppBarConstants.ABM_NEW, ref _appBarData);
+        if (result == IntPtr.Zero)
+        {
+            // 注册失败
+            return;
+        }
+        _registered = true;
+
+        // 设置初始位置
+        SetAppBarPosition(edge, width, height);
+
+        // 注册自定义消息（可选，用于响应 AppBar 通知）
+        // 此处在窗口过程里处理即可
+    }
+
+    public void Unregister()
+    {
+        if (!_registered) return;
+        _appBarData.cbSize = Marshal.SizeOf<APPBARDATA>();
+        _appBarData.hWnd = _hwnd;
+        NativeMethods.SHAppBarMessage(AppBarConstants.ABM_REMOVE, ref _appBarData);
+        _registered = false;
+    }
+
+    // 更新位置（当窗口大小或屏幕变化时调用）
+    public void UpdatePosition(int? height = null)
+    {
+        if (!_registered) return;
+        if (height == null) height = (int)(_window.Height * _window.RenderScaling);
+        
+        var screen = _window.Screens.Primary.WorkingArea;
+        _appBarData.rc = new RECT { 
+            Left = 0, Top = 0, 
+            Right = (int)(_window.Width * _window.RenderScaling), 
+            Bottom = (int)height
+        };
+
+        // 先查询系统建议的位置
+        _appBarData.cbSize = Marshal.SizeOf<APPBARDATA>();
+        _appBarData.hWnd = _hwnd;
+        NativeMethods.SHAppBarMessage(AppBarConstants.ABM_QUERYPOS, ref _appBarData);
+        //appBarData.rc.bottom = (int)(this.Height * scale);
+
+        // 根据当前窗口矩形调整（这里取当前窗口大小）
+        NativeMethods.GetWindowRect(_hwnd, out RECT rect);
+        //_appBarData.rc = rect;
+
+        // 发送 ABM_SETPOS
+        NativeMethods.SHAppBarMessage(AppBarConstants.ABM_SETPOS, ref _appBarData);
+
+        // 使用 SetWindowPos 实际移动窗口
+        NativeMethods.SetWindowPos(_hwnd, IntPtr.Zero,
+            _appBarData.rc.Left, _appBarData.rc.Top,
+            _appBarData.rc.Right - _appBarData.rc.Left,
+            _appBarData.rc.Bottom - _appBarData.rc.Top,
+            0x0004 | 0x0010); // SWP_NOACTIVATE | SWP_NOZORDER
+    }
+
+    private void SetAppBarPosition(int edge, int width, int height)
+    {
+        var screen = _window.Screens.Primary?.WorkingArea ?? 
+                     _window.Screens.Primary?.Bounds ?? 
+                     new Avalonia.PixelRect(0, 0, 1920, 1080);
+
+        int x = 0, y = 0, w = 0, h = 0;
+        switch (edge)
+        {
+            case AppBarConstants.ABE_TOP:
+                x = 0; y = 0; w = screen.Width; h = height;
+                break;
+            case AppBarConstants.ABE_BOTTOM:
+                x = 0; y = screen.Height - height; w = screen.Width; h = height;
+                break;
+            case AppBarConstants.ABE_LEFT:
+                x = 0; y = 0; w = width; h = screen.Height;
+                break;
+            case AppBarConstants.ABE_RIGHT:
+                x = screen.Width - width; y = 0; w = width; h = screen.Height;
+                break;
+        }
+
+        // 设置窗口位置和大小
+        _window.Position = new Avalonia.PixelPoint(x, y);
+        _window.Width = w;
+        _window.Height = h;
+
+        // 然后调用 UpdatePosition 让系统确认
+        UpdatePosition();
+    }
+
+    // 处理 Windows 消息（需要挂接到窗口过程）
+    public void ProcessWindowMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam)
+    {
+        if (!_registered) return;
+
+        if (msg == AppBarConstants.WM_WINDOWPOSCHANGED)
+        {
+            // 窗口位置大小改变后，通知系统
+            UpdatePosition();
+        }
+        else if (msg == AppBarConstants.WM_ACTIVATE)
+        {
+            // 激活状态改变时，通知系统
+            _appBarData.cbSize = Marshal.SizeOf<APPBARDATA>();
+            _appBarData.hWnd = _hwnd;
+            _appBarData.lParam = (int)wParam;
+            NativeMethods.SHAppBarMessage(AppBarConstants.ABM_ACTIVATE, ref _appBarData);
+        }
+    }
+
+    public void Dispose() => Unregister();
+}
