@@ -5,9 +5,9 @@
 
 id: ClassBar
 name: ClassBar
-description: 插件描述
+description: 给 CI 划一块屏幕
 entranceAssembly: "ClassBar.dll"
 url: https://example.com
-version: 0.0.0.0
+version: 0.0.0.1
 apiVersion: 2.0.0.0
-author: 无名氏
+author: System Power

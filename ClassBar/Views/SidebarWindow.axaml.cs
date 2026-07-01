@@ -1,6 +1,9 @@
 ﻿using Avalonia.Controls;
 using ClassBar.Helpers;
+using ClassBar.Shared;
 using ClassBar.ViewModels;
+using ClassIsland.Core;
+using ClassIsland.Core.Controls;
 
 namespace ClassBar.Views;
 
@@ -22,5 +25,9 @@ public partial class SidebarWindow : Window
     private void OnClosing(object? sender, EventArgs e)
     {
         AppBar?.Dispose();
+    }
+    private void OnActivated(object? sender, EventArgs e)
+    {
+        GlobalConstants.MainWindow?.Activate();
     }
 }

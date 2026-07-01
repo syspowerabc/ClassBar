@@ -123,7 +123,7 @@ public class AppBarHelper : IDisposable
     public void UpdatePosition(int? height = null)
     {
         if (!_registered) return;
-        if (height == null) height = (int)(_window.Height * _window.RenderScaling);
+        height ??= (int)(_window.Height * _window.RenderScaling);
         
         var screen = _window.Screens.Primary.WorkingArea;
         _appBarData.rc = new RECT { 
@@ -151,6 +151,8 @@ public class AppBarHelper : IDisposable
             _appBarData.rc.Right - _appBarData.rc.Left,
             _appBarData.rc.Bottom - _appBarData.rc.Top,
             0x0004 | 0x0010); // SWP_NOACTIVATE | SWP_NOZORDER
+        
+        //_window.Height = (double)height / _window.RenderScaling;
     }
 
     private void SetAppBarPosition(int edge, int width, int height)

@@ -1,7 +1,9 @@
 ﻿using Avalonia.Controls;
 using ClassBar.Views;
+using ClassBar.Shared;
 using ClassIsland.Core;
 using ClassIsland.Core.Abstractions;
+using ClassIsland.Core.Abstractions.Services;
 using ClassIsland.Core.Attributes;
 using ClassIsland.Shared;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +26,8 @@ public class Plugin : PluginBase
     {
         _logger = IAppHost.GetService<ILogger<Plugin>>();
         _logger.LogInformation("ClassBar 开始执行启动后操作");
+        GlobalConstants.MainWindow = AppBase.Current.MainWindow;
+        GlobalConstants.LessonsService = IAppHost.GetService<ILessonsService>();
         _sidebarWindow = new SidebarWindow();
         _sidebarWindow.Show();
     }

@@ -5,6 +5,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using ClassBar.Shared;
 using ClassBar.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ClassIsland.Core;
@@ -14,13 +15,16 @@ using ClassIsland.Core.Attributes;
 using ClassIsland.Core.Controls;
 using ClassIsland.Shared;
 using ClassIsland.Core.Services;
+using Microsoft.Extensions.Logging;
 
 namespace ClassBar.ViewModels;
 
 public class SidebarWindowViewModel : ObservableObject
 {
+    private ILogger? _logger;
     private int _islandHeight;
     private readonly SidebarWindow? _window;
+    private readonly dynamic? _mainWindow;
 
     public int IslandHeight
     {
@@ -46,30 +50,29 @@ public class SidebarWindowViewModel : ObservableObject
     
     public SidebarWindowViewModel(SidebarWindow window)
     {
+        _logger = IAppHost.GetService<ILogger<SidebarWindowViewModel>>();
         _window = window;
-        dynamic? mainWindow = AppBase.Current.MainWindow;
-        var lessonsService = IAppHost.GetService<ILessonsService>();
-        if (mainWindow != null) 
-            lessonsService.PreMainTimerTicked += (_, _) =>
-            {
-                Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    try 
-                    {
-                        if (!mainWindow.ViewModel.IsEditMode)
-                            IslandHeight = GetIslandHeight(mainWindow);
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"{ex}, get fail");
-                    }
-                });
-            };
+        _mainWindow = GlobalConstants.MainWindow;
+        var lessonsService = GlobalConstants.LessonsService;
+        if (lessonsService != null)
+            lessonsService.PreMainTimerTicked += IslandHeightUpdater;
     }
     
-    private void IslandHeightUpdater()
+    private void IslandHeightUpdater(object? s, EventArgs e)
     {
-        
+        Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            try 
+            {
+                if (_mainWindow != null) if (!_mainWindow.ViewModel.IsEditMode)
+                    IslandHeight = GetIslandHeight(_mainWindow);
+            }
+            catch (Exception ex)
+            {
+                _logger ??= IAppHost.GetService<ILogger<SidebarWindowViewModel>>();
+                _logger.LogError(ex, "更新岛高度时失败");
+            }
+        });
     }
 
     private int GetIslandHeight(Window? mainWindow)
