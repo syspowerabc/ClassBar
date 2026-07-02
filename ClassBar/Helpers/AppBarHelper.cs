@@ -1,7 +1,10 @@
 ﻿using System.Runtime.InteropServices;
+using Avalonia;
 using Avalonia.Controls;
 
 namespace ClassBar.Helpers;
+    
+// 本文件由 DeepSeek 辅助编写
 
 #region Windows API Constants
 public static class AppBarConstants
@@ -123,68 +126,74 @@ public class AppBarHelper : IDisposable
     public void UpdatePosition(int? height = null)
     {
         if (!_registered) return;
-        height ??= (int)(_window.Height * _window.RenderScaling);
+
+        var screen = _window.Screens.Primary.Bounds; // 使用全屏区域，而非 WorkingArea
+        double scaling = _window.RenderScaling;
+        int barWidthPx, barHeightPx;
         
-        var screen = _window.Screens.Primary.WorkingArea;
-        _appBarData.rc = new RECT { 
-            Left = 0, Top = 0, 
-            Right = (int)(_window.Width * _window.RenderScaling), 
-            Bottom = (int)height
-        };
+        // 获取期望的 AppBar 尺寸（屏幕像素）
+        if (height.HasValue)
+            barHeightPx = height.Value;                   // 调用方传入时已是屏幕像素
+        else
+            barHeightPx = (int)(_window.Height * scaling);
 
-        // 先查询系统建议的位置
+        barWidthPx = (int)(_window.Width * scaling);      // 同样转为屏幕像素
+
+        // 根据边缘设置矩形
+        RECT desiredRect = new RECT();
+        switch (_appBarData.uEdge)
+        {
+            case AppBarConstants.ABE_TOP:
+                desiredRect.Left = 0;
+                desiredRect.Top = 0;
+                desiredRect.Right = screen.Width;
+                desiredRect.Bottom = barHeightPx;
+                break;
+            case AppBarConstants.ABE_BOTTOM:
+                desiredRect.Left = 0;
+                desiredRect.Top = screen.Height - barHeightPx;
+                desiredRect.Right = screen.Width;
+                desiredRect.Bottom = screen.Height;
+                break;
+            case AppBarConstants.ABE_LEFT:
+                desiredRect.Left = 0;
+                desiredRect.Top = 0;
+                desiredRect.Right = barWidthPx;
+                desiredRect.Bottom = screen.Height;
+                break;
+            case AppBarConstants.ABE_RIGHT:
+                desiredRect.Left = screen.Width - barWidthPx;
+                desiredRect.Top = 0;
+                desiredRect.Right = screen.Width;
+                desiredRect.Bottom = screen.Height;
+                break;
+        }
+
+        _appBarData.rc = desiredRect;
+
+        // 查询系统建议位置（可能会因为其他 AppBar 而缩小）
         _appBarData.cbSize = Marshal.SizeOf<APPBARDATA>();
-        _appBarData.hWnd = _hwnd;
         NativeMethods.SHAppBarMessage(AppBarConstants.ABM_QUERYPOS, ref _appBarData);
-        //appBarData.rc.bottom = (int)(this.Height * scale);
 
-        // 根据当前窗口矩形调整（这里取当前窗口大小）
-        NativeMethods.GetWindowRect(_hwnd, out RECT rect);
-        //_appBarData.rc = rect;
-
-        // 发送 ABM_SETPOS
+        // 提交最终位置
         NativeMethods.SHAppBarMessage(AppBarConstants.ABM_SETPOS, ref _appBarData);
 
-        // 使用 SetWindowPos 实际移动窗口
-        NativeMethods.SetWindowPos(_hwnd, IntPtr.Zero,
-            _appBarData.rc.Left, _appBarData.rc.Top,
-            _appBarData.rc.Right - _appBarData.rc.Left,
-            _appBarData.rc.Bottom - _appBarData.rc.Top,
-            0x0004 | 0x0010); // SWP_NOACTIVATE | SWP_NOZORDER
-        
-        //_window.Height = (double)height / _window.RenderScaling;
+        // 将窗口移动到系统返回的矩形位置（屏幕像素 → 逻辑像素）
+        _window.Position = new PixelPoint(
+            (int)(_appBarData.rc.Left),
+            (int)(_appBarData.rc.Top));
+        _window.Width = Math.Abs(_appBarData.rc.Right - _appBarData.rc.Left) / scaling;
+        _window.Height = Math.Abs(_appBarData.rc.Bottom - _appBarData.rc.Top) / scaling;
     }
 
     private void SetAppBarPosition(int edge, int width, int height)
     {
-        var screen = _window.Screens.Primary?.WorkingArea ?? 
-                     _window.Screens.Primary?.Bounds ?? 
-                     new Avalonia.PixelRect(0, 0, 1920, 1080);
-
-        int x = 0, y = 0, w = 0, h = 0;
-        switch (edge)
-        {
-            case AppBarConstants.ABE_TOP:
-                x = 0; y = 0; w = screen.Width; h = height;
-                break;
-            case AppBarConstants.ABE_BOTTOM:
-                x = 0; y = screen.Height - height; w = screen.Width; h = height;
-                break;
-            case AppBarConstants.ABE_LEFT:
-                x = 0; y = 0; w = width; h = screen.Height;
-                break;
-            case AppBarConstants.ABE_RIGHT:
-                x = screen.Width - width; y = 0; w = width; h = screen.Height;
-                break;
-        }
-
-        // 设置窗口位置和大小
-        _window.Position = new Avalonia.PixelPoint(x, y);
-        _window.Width = w;
-        _window.Height = h;
-
-        // 然后调用 UpdatePosition 让系统确认
-        UpdatePosition();
+        // width, height 为屏幕像素，需要转为逻辑像素
+        double scaling = _window.RenderScaling;
+        _window.Width = width / scaling;
+        _window.Height = height / scaling;
+        // 位置交给 UpdatePosition 确定
+        UpdatePosition(height);   // 传入屏幕像素高度
     }
 
     // 处理 Windows 消息（需要挂接到窗口过程）
@@ -205,6 +214,15 @@ public class AppBarHelper : IDisposable
             _appBarData.lParam = (int)wParam;
             NativeMethods.SHAppBarMessage(AppBarConstants.ABM_ACTIVATE, ref _appBarData);
         }
+    }
+    
+    public void ChangeAppBarEdge(int newEdge)
+    {
+        double scaling = _window.RenderScaling;
+        int currentWidthPx = (int)(_window.Width * scaling);
+        int currentHeightPx = (int)(_window.Height * scaling);
+        Unregister();
+        Register(newEdge, currentWidthPx, currentHeightPx);
     }
 
     public void Dispose() => Unregister();

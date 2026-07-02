@@ -2,8 +2,6 @@
 using ClassBar.Helpers;
 using ClassBar.Shared;
 using ClassBar.ViewModels;
-using ClassIsland.Core;
-using ClassIsland.Core.Controls;
 
 namespace ClassBar.Views;
 
@@ -16,11 +14,12 @@ public partial class SidebarWindow : Window
         DataContext = new SidebarWindowViewModel(this);
         Opened += OnOpened;
         Closing += OnClosing;
+        Activated += OnActivated;
     }
     private void OnOpened(object? sender, EventArgs e)
     {
         AppBar = new AppBarHelper(this);
-        AppBar.Register(AppBarConstants.ABE_TOP, height: 0);
+        AppBar.Register(AppBarConstants.ABE_BOTTOM, height: 0);
     }
     private void OnClosing(object? sender, EventArgs e)
     {
