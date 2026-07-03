@@ -18,7 +18,7 @@ public class SidebarWindowViewModel : ObservableObject
     private bool _islandPosition;
     private readonly SidebarWindow? _window;
     private readonly dynamic? _mainWindow;
-    private bool _isSyncUpdating;
+    private bool _isSyncing;
 
     public int IslandHeight
     {
@@ -44,20 +44,20 @@ public class SidebarWindowViewModel : ObservableObject
         }
     }
 
-    public bool IsSyncUpdating
+    public bool IsSyncing
     {
-        get => _isSyncUpdating;
+        get => _isSyncing;
         set
         {
-            if (SetProperty(ref _isSyncUpdating, value))
+            if (SetProperty(ref _isSyncing, value))
             {
-                if (_isSyncUpdating)
+                if (_isSyncing)
                 {
-                    StartSyncUpdate();
+                    StartSyncing();
                 }
                 else
                 {
-                    StopSyncUpdate();
+                    StopSyncing();
                 }
             }
         }
@@ -93,28 +93,28 @@ public class SidebarWindowViewModel : ObservableObject
         _mainWindow = GlobalConstants.MainWindow;
         AppBase.Current.AppStopping += (_, _) =>
         {
-            StopSyncUpdate();
+            IsSyncing = false;
         };
-        StartSyncUpdate();
+        IsSyncing = true;
     }
 
-    private void StartSyncUpdate()
+    private void StartSyncing()
     {
         if (GlobalConstants.LessonsService != null)
         {
-            GlobalConstants.LessonsService.PreMainTimerTicked += IslandHeightAndPositionUpdater;
+            GlobalConstants.LessonsService.PreMainTimerTicked += IslandHeightAndPositionSyncer;
         }
     }
     
-    private void StopSyncUpdate()
+    private void StopSyncing()
     {
         if (GlobalConstants.LessonsService != null)
         {
-            GlobalConstants.LessonsService.PreMainTimerTicked -= IslandHeightAndPositionUpdater;
+            GlobalConstants.LessonsService.PreMainTimerTicked -= IslandHeightAndPositionSyncer;
         }
     }
     
-    private void IslandHeightAndPositionUpdater(object? s, EventArgs e)
+    private void IslandHeightAndPositionSyncer(object? s, EventArgs e)
     {
         Dispatcher.UIThread.InvokeAsync(() =>
         {

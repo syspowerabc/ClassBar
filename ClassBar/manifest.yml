@@ -3,11 +3,11 @@
 # YAML 教程：https://www.runoob.com/w3cnote/yaml-intro.html
 # 插件清单格式：https://docs.classisland.tech/zh-cn/latest/dev/plugins/create-project/#%E6%8F%92%E4%BB%B6%E6%B8%85%E5%8D%95%E6%96%87%E4%BB%B6
 
-id: ClassBar
+id: syspower.clb
 name: ClassBar
 description: 给 CI 划一块屏幕
 entranceAssembly: "ClassBar.dll"
-url: https://example.com
+url: https://github.com/syspowerabc/ClassBar
 version: 0.0.0.1
 apiVersion: 2.0.0.0
 author: System Power

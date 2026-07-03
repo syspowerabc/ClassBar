@@ -15,5 +15,5 @@
         Position="0,0"
         MinWidth="0"
         MinHeight="0"
-        Topmost="False">
+        Topmost="True">
 </Window>

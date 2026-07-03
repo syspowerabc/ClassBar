@@ -126,8 +126,9 @@ public class AppBarHelper : IDisposable
     public void UpdatePosition(int? height = null)
     {
         if (!_registered) return;
-
-        var screen = _window.Screens.Primary.Bounds; // 使用全屏区域，而非 WorkingArea
+        var primaryScr = _window.Screens.Primary;
+        if (primaryScr == null) return;
+        var screen = primaryScr.Bounds; // 使用全屏区域，而非 WorkingArea
         double scaling = _window.RenderScaling;
         int barWidthPx, barHeightPx;
         

@@ -11,7 +11,8 @@ public partial class SidebarWindow : Window
     public SidebarWindow()
     {
         InitializeComponent();
-        DataContext = new SidebarWindowViewModel(this);
+        DataContext = GlobalConstants.SidebarWindowViewModel = new SidebarWindowViewModel(this);
+        //GlobalConstants.SidebarWindowViewModel;
         Opened += OnOpened;
         Closing += OnClosing;
         Activated += OnActivated;
