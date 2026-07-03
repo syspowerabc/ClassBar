@@ -1,0 +1,15 @@
+﻿<ci:ActionSettingsControlBase x:Class="ClassBar.Actions.IslandSyncingSwitchAction"
+                              x:TypeArguments="settings:IslandSyncingSwitchSettings"
+                              xmlns="https://github.com/avaloniaui"
+                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                              xmlns:ci="http://classisland.tech/schemas/xaml/core"
+                              xmlns:settings="clr-namespace:ClassBar.Actions.Settings"
+                              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
+    <StackPanel DataContext="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=settings:IslandSyncingSwitchSettings}}">
+        <!-- 注意：这里去掉了 FindAncestor，因为设置类不是可视化元素，
+             您可以直接绑定到控件的 DataContext（默认就是 Settings 属性） -->
+        <ToggleSwitch IsChecked="{Binding IslandSyncing}" />
+    </StackPanel>
+</ci:ActionSettingsControlBase>
