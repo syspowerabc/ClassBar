@@ -36,6 +36,10 @@
     <ItemGroup>
       <Compile Remove="Actions\IslandSyncingSwitchAction.axaml.cs" />
       <Compile Remove="Actions\IslandSyncingSwitchAction.old.axaml.cs" />
+      <Compile Update="Actions\Controls\IslandSyncingSwitch.axaml.cs">
+        <DependentUpon>IslandSyncingSwitch.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 
 </Project>
