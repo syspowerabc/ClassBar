@@ -28,6 +28,21 @@ public static class AppBarConstants
 
     public const int WM_ACTIVATE = 0x0006;
     public const int WM_WINDOWPOSCHANGED = 0x0047;
+    
+    // SetWindowPos 的 uFlags 参数
+    public const uint SWP_NOSIZE = 0x0001;
+    public const uint SWP_NOMOVE = 0x0002;
+    public const uint SWP_NOZORDER = 0x0004;
+    public const uint SWP_NOREDRAW = 0x0008;
+    public const uint SWP_NOACTIVATE = 0x0010;
+    public const uint SWP_FRAMECHANGED = 0x0020;
+    public const uint SWP_SHOWWINDOW = 0x0040;
+    public const uint SWP_HIDEWINDOW = 0x0080;
+    public const uint SWP_NOCOPYBITS = 0x0100;
+    public const uint SWP_NOOWNERZORDER = 0x0200;
+    public const uint SWP_NOSENDCHANGING = 0x0400;
+    public const uint SWP_DEFERERASE = 0x2000;
+    public const uint SWP_ASYNCWINDOWPOS = 0x4000;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -126,20 +141,23 @@ public class AppBarHelper : IDisposable
     public void UpdatePosition(int? height = null)
     {
         if (!_registered) return;
+        
         var primaryScr = _window.Screens.Primary;
         if (primaryScr == null) return;
-        var screen = primaryScr.Bounds; // 使用全屏区域，而非 WorkingArea
+        
+        var screen = primaryScr.Bounds;
         double scaling = _window.RenderScaling;
+        
+        // 获取期望的 AppBar 尺寸（物理像素）
         int barWidthPx, barHeightPx;
         
-        // 获取期望的 AppBar 尺寸（屏幕像素）
         if (height.HasValue)
-            barHeightPx = height.Value;                   // 调用方传入时已是屏幕像素
+            barHeightPx = height.Value;
         else
             barHeightPx = (int)(_window.Height * scaling);
-
-        barWidthPx = (int)(_window.Width * scaling);      // 同样转为屏幕像素
-
+        
+        barWidthPx = (int)(_window.Width * scaling);
+        
         // 根据边缘设置矩形
         RECT desiredRect = new RECT();
         switch (_appBarData.uEdge)
@@ -169,22 +187,48 @@ public class AppBarHelper : IDisposable
                 desiredRect.Bottom = screen.Height;
                 break;
         }
-
+        
         _appBarData.rc = desiredRect;
-
-        // 查询系统建议位置（可能会因为其他 AppBar 而缩小）
+        
+        // 查询系统建议位置
         _appBarData.cbSize = Marshal.SizeOf<APPBARDATA>();
         NativeMethods.SHAppBarMessage(AppBarConstants.ABM_QUERYPOS, ref _appBarData);
-
+        
         // 提交最终位置
         NativeMethods.SHAppBarMessage(AppBarConstants.ABM_SETPOS, ref _appBarData);
-
-        // 将窗口移动到系统返回的矩形位置（屏幕像素 → 逻辑像素）
-        _window.Position = new PixelPoint(
-            (int)(_appBarData.rc.Left),
-            (int)(_appBarData.rc.Top));
-        _window.Width = Math.Abs(_appBarData.rc.Right - _appBarData.rc.Left) / scaling;
-        _window.Height = Math.Abs(_appBarData.rc.Bottom - _appBarData.rc.Top) / scaling;
+        
+        // ⭐ 关键改动：直接使用 SetWindowPos 强制设置物理像素尺寸
+        // 使用 SWP_NOSENDCHANGING 阻止系统修改我们的尺寸
+        // 使用 SWP_NOACTIVATE 防止窗口激活
+        // 使用 SWP_NOOWNERZORDER 不改变 Z 序所有者
+        const uint flags = AppBarConstants.SWP_NOSENDCHANGING | 
+                           AppBarConstants.SWP_NOACTIVATE | 
+                           AppBarConstants.SWP_NOOWNERZORDER;
+        
+        NativeMethods.SetWindowPos(
+            _hwnd,
+            IntPtr.Zero,  // 不改变 Z 序
+            _appBarData.rc.Left,
+            _appBarData.rc.Top,
+            _appBarData.rc.Right - _appBarData.rc.Left,   // 物理像素宽度
+            _appBarData.rc.Bottom - _appBarData.rc.Top,   // 物理像素高度
+            flags
+        );
+        
+        // ⚠️ 重要：同步 Avalonia 的 Width/Height 属性
+        // 虽然 SetWindowPos 已经设置了物理尺寸，但 Avalonia 的布局系统
+        // 仍然需要知道窗口的逻辑尺寸，否则控件布局会错乱。
+        // 我们将物理像素转换为逻辑像素来更新这些属性。
+        double newWidthLogical = (_appBarData.rc.Right - _appBarData.rc.Left) / scaling;
+        double newHeightLogical = (_appBarData.rc.Bottom - _appBarData.rc.Top) / scaling;
+        
+        // 使用反射或 Dispatcher 来避免属性变化循环
+        // 方法1：直接设置（可能触发 PropertyChanged 事件）
+        _window.Width = Math.Max(newWidthLogical, 0);
+        _window.Height = Math.Max(newHeightLogical, 0);
+        
+        // 方法2：如果担心循环，可以临时禁用事件处理（需要额外实现）
+        // 但为了简单起见，上面直接设置通常也可以工作
     }
 
     private void SetAppBarPosition(int edge, int width, int height)
