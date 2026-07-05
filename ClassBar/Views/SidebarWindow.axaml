@@ -10,6 +10,9 @@
         CanResize="False"
         ShowInTaskbar="False"
         SystemDecorations="None"
+        ExtendClientAreaToDecorationsHint="False"
+        SizeToContent="Manual"
+        IsHitTestVisible="False"
         WindowStartupLocation="Manual"
         
         Position="0,0"

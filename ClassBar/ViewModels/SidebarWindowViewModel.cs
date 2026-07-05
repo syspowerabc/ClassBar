@@ -68,7 +68,13 @@ public class SidebarWindowViewModel : ObservableObject
         _logger ??= IAppHost.GetService<ILogger<SidebarWindowViewModel>>();
         //_window.Height = _islandHeight / _window.RenderScaling;
         _logger.LogInformation($"正在将边栏高度设为 {_islandHeight}");
-        _window?.AppBar?.UpdatePosition(_islandHeight);
+        //_window?.AppBar?.UpdatePosition(_islandHeight);
+        if (_window != null)
+        {
+            _window.AppBar?.UpdatePosition(_islandHeight);
+            //if (_islandHeight == 0 && _window.IsVisible) _window.Hide();
+            //if (_islandHeight != 0 && !_window.IsVisible) _window.Show();
+        }
     }
     
     private void OnIslandPositionChanged()
@@ -93,9 +99,16 @@ public class SidebarWindowViewModel : ObservableObject
         _mainWindow = GlobalConstants.MainWindow;
         AppBase.Current.AppStopping += (_, _) =>
         {
-            IsSyncing = false;
+            _window.Close();
         };
         IsSyncing = true;
+    }
+    
+    public void ForceResetAppBar()
+    {
+        _logger ??= IAppHost.GetService<ILogger<SidebarWindowViewModel>>();
+        _logger.LogInformation("正在强制重置 AppBar");
+        _window?.AppBar?.ChangeAppBarEdge(_islandPosition ? AppBarConstants.ABE_TOP : AppBarConstants.ABE_BOTTOM);
     }
 
     private void StartSyncing()

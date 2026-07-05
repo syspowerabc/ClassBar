@@ -19,6 +19,7 @@ public partial class SidebarWindow : Window
     }
     private void OnOpened(object? sender, EventArgs e)
     {
+        Height = 0;
         AppBar = new AppBarHelper(this);
         AppBar.Register(AppBarConstants.ABE_BOTTOM, height: 0);
     }
@@ -30,4 +31,5 @@ public partial class SidebarWindow : Window
     {
         GlobalConstants.MainWindow?.Activate();
     }
+    
 }
