@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace ClassBar.Actions.Models;
 
-[ActionInfo("clb.reset", "强制重置", "\uE12F")]
+[ActionInfo("ClassBar.ForceResetAppBar", "强制重置", "\uE12F", false)]
 public class ForceResetAppBarAction : ActionBase
 {
     private ILogger<IslandSyncingSwitchAction>? _logger;

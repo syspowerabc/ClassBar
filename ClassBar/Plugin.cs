@@ -22,23 +22,24 @@ public class Plugin : PluginBase
 {
     ILogger<Plugin>? _logger;
     //private Window? _sidebarWindow;
+    public Settings? Settings;
     public override void Initialize(HostBuilderContext context, IServiceCollection services)
     {
         Console.WriteLine("ClassBar 开始初始化");
-        AppBase.Current.AppStarted += OnAppStarted;
         
-        // 构建行动树
-        //var actionService = GlobalConstants.ActionService = IAppHost.GetService<IActionService>();
+        Settings = new Settings();
+        
         IActionService.ActionMenuTree.Add(new ActionMenuTreeGroup("ClassBar 设置", "\uF483"));
-        //IActionService.ActionMenuTree["ClassBar 设置"].Add(new ActionMenuTreeItem("clb.iss", "主界面同步开关", "\uF48D"));
-        //IActionService.ActionMenuTree["ClassBar 设置"].Add(new ActionMenuTreeItem("clb.reset", "强制重置", "\uE12F"));
         IActionService.ActionMenuTree["ClassBar 设置"].AddRange([
-            new ActionMenuTreeItem("clb.iss", "主界面同步开关", "\uF48D"),
-            new ActionMenuTreeItem("clb.reset", "强制重置", "\uE12F")
+            new ActionMenuTreeItem("ClassBar.IslandSyncingSwitch", "主界面同步", "\uF48D"),
+            new ActionMenuTreeItem("ClassBar.ForceResetAppBar", "强制重置", "\uE12F")
         ]);
         services.AddAction<IslandSyncingSwitchAction, IslandSyncingSwitchView>();
         services.AddAction<ForceResetAppBarAction>();
+        
+        AppBase.Current.AppStarted += OnAppStarted;
     }
+    
     private void OnAppStarted(object? sender, EventArgs e)
     {
         _logger = IAppHost.GetService<ILogger<Plugin>>();

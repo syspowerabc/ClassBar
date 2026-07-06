@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace ClassBar.Actions.Models;
 
-[ActionInfo("clb.iss", "主界面同步", "\uF48D")]
+[ActionInfo("ClassBar.IslandSyncingSwitch", "主界面同步", "\uF48D", false)]
 public class IslandSyncingSwitchAction : ActionBase<IslandSyncingSwitchSettings>
 {
     private ILogger<IslandSyncingSwitchAction>? _logger;
