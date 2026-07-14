@@ -1,6 +1,7 @@
 ﻿using System.Runtime.InteropServices;
-using Avalonia;
 using Avalonia.Controls;
+using ClassIsland.Shared;
+using Microsoft.Extensions.Logging;
 
 namespace ClassBar.Helpers;
     
@@ -85,6 +86,7 @@ public class AppBarHelper : IDisposable
     private IntPtr _hwnd;
     private APPBARDATA _appBarData;
     private bool _registered;
+    private ILogger<AppBarHelper>? _logger;
 
     public AppBarHelper(Window window)
     {
@@ -94,6 +96,8 @@ public class AppBarHelper : IDisposable
         if (handle == null || handle.Handle == IntPtr.Zero)
             throw new InvalidOperationException("无法获取窗口句柄。");
         _hwnd = handle.Handle;
+        
+        _logger = IAppHost.GetService<ILogger<AppBarHelper>>();
 
         // 订阅窗口关闭事件，确保移除 AppBar
         _window.Closed += (s, e) => Unregister();
@@ -123,6 +127,8 @@ public class AppBarHelper : IDisposable
 
         // 设置初始位置
         SetAppBarPosition(edge, width, height);
+        
+        _window.PositionChanged += OnPositionChanged;
 
         // 注册自定义消息（可选，用于响应 AppBar 通知）
         // 此处在窗口过程里处理即可
@@ -203,7 +209,8 @@ public class AppBarHelper : IDisposable
         // 使用 SWP_NOOWNERZORDER 不改变 Z 序所有者
         const uint flags = AppBarConstants.SWP_NOSENDCHANGING | 
                            AppBarConstants.SWP_NOACTIVATE | 
-                           AppBarConstants.SWP_NOOWNERZORDER;
+                           AppBarConstants.SWP_NOOWNERZORDER |
+                           AppBarConstants.SWP_NOZORDER;
         
         NativeMethods.SetWindowPos(
             _hwnd,
@@ -238,6 +245,7 @@ public class AppBarHelper : IDisposable
         _window.Width = width / scaling;
         _window.Height = height / scaling;
         // 位置交给 UpdatePosition 确定
+        Thread.Sleep(100); // idk why it works so just lay it here
         UpdatePosition(height);   // 传入屏幕像素高度
     }
 
@@ -267,8 +275,20 @@ public class AppBarHelper : IDisposable
         int currentWidthPx = (int)(_window.Width * scaling);
         int currentHeightPx = (int)(_window.Height * scaling);
         Unregister();
+        //_window.Hide(); _window.Show();
         Register(newEdge, currentWidthPx, currentHeightPx);
     }
-
+    
+    private void OnPositionChanged(object? sender, PixelPointEventArgs e)
+    {
+        if (!_registered) return;
+        // 检查当前像素位置是否与预期不符（例如顶部偏移）
+        //var pos = _window.Position;
+        //if (pos.Y != 0) // 假设期望在顶部
+        _logger ??= IAppHost.GetService<ILogger<AppBarHelper>>();
+        _logger.LogTrace("检测到AppBar窗口错位，尝试强制重置");
+        UpdatePosition();
+    }
+    
     public void Dispose() => Unregister();
 }
