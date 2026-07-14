@@ -1,0 +1,69 @@
+﻿<ci:SettingsPageBase xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ci="http://classisland.tech/schemas/xaml/core"
+             xmlns:fa="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:local="clr-namespace:ClassBar.Shared;assembly=ClassBar"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="ClassBar.Views.SettingsPages.SidebarSettingsPage">
+    <ci:SettingsPageBase.DataContext>
+        <x:Static Member="local:GlobalConstants.Settings" />
+    </ci:SettingsPageBase.DataContext>
+    <ScrollViewer>
+        <StackPanel Classes="settings-container animated-intro">
+            <fa:SettingsExpander IconSource="{ci:FluentIconSource &#xF48D;}" 
+                                 Header="同步主界面" 
+                                 Description="开启后，在这个页面设置的边栏高度、位置属性仍然可以自由修改，但不会生效，边栏实际高度、位置将与主窗口同步">
+                <fa:SettingsExpander.Footer>
+                    <ToggleSwitch x:Name="SyncingSwitch" IsChecked="{Binding IsSyncing}" IsCheckedChanged="ToggleButton_OnIsCheckedChanged"/>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander IconSource="{ci:FluentIconSource &#xE1B1;}"
+                                 Header="边栏高度"
+                                 Description="仅在“同步主界面”关闭时生效">
+                <fa:SettingsExpander.Footer>
+                    <NumericUpDown Value="{Binding Height}" ValueChanged="NumericUpDown_OnValueChanged" Minimum="0" ParsingNumberStyle="Integer"/>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <ci:IconText Glyph="&#xF431;" Text="请谨慎调节这个值，过高的边栏很可能造成工作区过小而导致电脑不能正常使用" FontSize="12" Foreground="#88FFFFFF"/>
+            <fa:SettingsExpander IconSource="{ci:FluentIconSource &#xE51E;}"
+                                 Header="边栏颜色"
+                                 Description="修改颜色的透明度以实现半透明边栏">
+                <fa:SettingsExpander.Footer>
+                    <ColorPicker Color="{Binding Color}" ColorChanged="ColorView_OnColorChanged"/>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander IconSource="{ci:FluentIconSource &#xE452;}"
+                                 Header="边栏位置"
+                                 Description="注意：边栏与任务栏同侧、且任务栏未开启自动隐藏时可能造成边栏位置异常">
+                <fa:SettingsExpander.Footer>
+                    <ComboBox SelectedIndex="{Binding Position}" SelectionChanged="SelectingItemsControl_OnSelectionChanged">
+                        <ComboBoxItem>顶部</ComboBoxItem>
+                        <ComboBoxItem>底部</ComboBoxItem>
+                    </ComboBox>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander IconSource="{ci:FluentIconSource &#xE352;}"
+                                 Header="边栏材质"
+                                 Description="目前仅支持无、透明两种材质，其他效果暂时不会生效">
+                <fa:SettingsExpander.Footer>
+                    <ComboBox SelectedIndex="{Binding Style}" SelectionChanged="SelectingItemsControl_Material_OnSelectionChanged">
+                        <ComboBoxItem>无</ComboBoxItem>
+                        <ComboBoxItem>云母</ComboBoxItem>
+                        <ComboBoxItem>亚克力</ComboBoxItem>
+                        <ComboBoxItem>模糊</ComboBoxItem>
+                        <ComboBoxItem>透明</ComboBoxItem>
+                    </ComboBox>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander IconSource="{ci:FluentIconSource &#xE12F;}"
+                                 Header="强制重置"
+                                 Description="若上面的设置在修改后没有起作用或效果异常，可以尝试点击此按钮">
+                <fa:SettingsExpander.Footer>
+                    <Button Click="Button_OnClick">强制重置</Button>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+        </StackPanel>
+    </ScrollViewer>
+</ci:SettingsPageBase>
