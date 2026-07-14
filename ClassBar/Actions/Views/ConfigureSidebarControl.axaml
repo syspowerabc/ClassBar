@@ -1,0 +1,93 @@
+﻿<ci:ActionSettingsControlBase x:TypeArguments="settings:ConfigureSidebarSettings" xmlns="https://github.com/avaloniaui"
+                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                              xmlns:ci="http://classisland.tech/schemas/xaml/core"
+                              xmlns:settings="clr-namespace:ClassBar.Actions.Settings"
+                              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+                              x:Class="ClassBar.Actions.Views.ConfigureSidebarControl">
+    <StackPanel>
+        <StackPanel Orientation="Horizontal">
+            <Label VerticalAlignment="Center">高度</Label>
+            <ComboBox SelectedIndex="{Binding Settings.Height.Mode}" Margin="4">
+                <ComboBoxItem>
+                    <TextBlock>手动调整为</TextBlock>
+                </ComboBoxItem>
+                <ComboBoxItem>
+                    <TextBlock>不作更改</TextBlock>
+                </ComboBoxItem>
+                <ComboBoxItem>
+                    <TextBlock>同步主界面</TextBlock>
+                </ComboBoxItem>
+            </ComboBox>
+            <NumericUpDown Margin="4" Minimum="0.0" Value="{Binding Settings.Height.Value}" x:Name="HeightNumericUpDown"
+                           IsVisible="{Binding Settings.Height.ModeBool}"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal">
+            <Label VerticalAlignment="Center">颜色</Label>
+            <ComboBox SelectedIndex="{Binding Settings.Color.Mode}" Margin="4">
+                <ComboBoxItem>
+                    <TextBlock>手动调整为</TextBlock>
+                </ComboBoxItem>
+                <ComboBoxItem>
+                    <TextBlock>不作更改</TextBlock>
+                </ComboBoxItem>
+                <ComboBoxItem>
+                    <TextBlock>同步主界面</TextBlock>
+                </ComboBoxItem>
+            </ComboBox>
+            <ColorPicker Margin="4" Color="{Binding Settings.Color.Value}" IsVisible="{Binding Settings.Color.ModeBool}"></ColorPicker>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal">
+            <Label VerticalAlignment="Center">位置</Label>
+            <ComboBox SelectedIndex="{Binding Settings.Position.Mode}" Margin="4">
+                <ComboBoxItem>
+                    <TextBlock>手动调整为</TextBlock>
+                </ComboBoxItem>
+                <ComboBoxItem>
+                    <TextBlock>不作更改</TextBlock>
+                </ComboBoxItem>
+                <ComboBoxItem>
+                    <TextBlock>同步主界面</TextBlock>
+                </ComboBoxItem>
+            </ComboBox>
+            <ComboBox Margin="4" SelectedIndex="{Binding Settings.Position.Value}" IsVisible="{Binding Settings.Position.ModeBool}">
+                <ComboBoxItem>
+                    <TextBlock>顶部</TextBlock>
+                </ComboBoxItem>
+                <ComboBoxItem>
+                    <TextBlock>底部</TextBlock>
+                </ComboBoxItem>
+            </ComboBox>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal">
+            <Label VerticalAlignment="Center">材质</Label>
+            <ComboBox SelectedIndex="{Binding Settings.Material.Mode}" Margin="4">
+                <ComboBoxItem>
+                    <TextBlock>手动调整为</TextBlock>
+                </ComboBoxItem>
+                <ComboBoxItem>
+                    <TextBlock>不作更改</TextBlock>
+                </ComboBoxItem>
+            </ComboBox>
+            <ComboBox Margin="4" SelectedIndex="{Binding Settings.Material.Value}" IsVisible="{Binding Settings.Material.ModeBool}">
+                <ComboBoxItem>
+                    <TextBlock>无</TextBlock>
+                </ComboBoxItem>
+                <ComboBoxItem>
+                    <TextBlock>云母</TextBlock>
+                </ComboBoxItem>
+                <ComboBoxItem>
+                    <TextBlock>亚克力</TextBlock>
+                </ComboBoxItem>
+                <ComboBoxItem>
+                    <TextBlock>模糊</TextBlock>
+                </ComboBoxItem>
+                <ComboBoxItem>
+                    <TextBlock>透明</TextBlock>
+                </ComboBoxItem>
+            </ComboBox>
+        </StackPanel>
+        <ci:IconText Glyph="&#xEA84;" Text="此处设置的边栏属性只会在关闭同步主界面之后生效。" FontSize="12" Opacity="0.75" Margin="4"/>
+    </StackPanel>
+</ci:ActionSettingsControlBase>
