@@ -1,8 +1,10 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Threading;
 using ClassBar.Helpers;
 using ClassBar.Shared;
+using ClassBar.Shared.Enums;
 using ClassBar.Views;
 using ClassIsland.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -11,14 +13,17 @@ using Microsoft.Extensions.Logging;
 
 namespace ClassBar.ViewModels;
 
-public class SidebarWindowViewModel : ObservableObject
+public partial class SidebarWindowViewModel : ObservableObject
 {
     private ILogger? _logger;
     private int _islandHeight;
-    private bool _islandPosition;
+    private SidebarPosition _islandPosition;
     private readonly SidebarWindow? _window;
     private readonly dynamic? _mainWindow;
     private bool _isSyncing;
+    [ObservableProperty] private Color? _islandColor;
+    [ObservableProperty] private IBrush? _islandMaterial;
+    [ObservableProperty] private WindowTransparencyLevel? _islandTransparencyLevel;
 
     public int IslandHeight
     {
@@ -32,7 +37,7 @@ public class SidebarWindowViewModel : ObservableObject
         }
     }
 
-    public bool IslandPosition
+    public SidebarPosition IslandPosition
     {
         get => _islandPosition;
         set
@@ -66,30 +71,28 @@ public class SidebarWindowViewModel : ObservableObject
     private void OnIslandHeightChanged()
     {
         _logger ??= IAppHost.GetService<ILogger<SidebarWindowViewModel>>();
-        //_window.Height = _islandHeight / _window.RenderScaling;
         _logger.LogInformation($"正在将边栏高度设为 {_islandHeight}");
-        //_window?.AppBar?.UpdatePosition(_islandHeight);
         if (_window != null)
         {
             _window.AppBar?.UpdatePosition(_islandHeight);
-            //if (_islandHeight == 0 && _window.IsVisible) _window.Hide();
-            //if (_islandHeight != 0 && !_window.IsVisible) _window.Show();
         }
+        
     }
     
     private void OnIslandPositionChanged()
     {
         _logger ??= IAppHost.GetService<ILogger<SidebarWindowViewModel>>();
-        if (_islandPosition)
+        if (_islandPosition == SidebarPosition.Top)
         {
             _logger.LogInformation("正在将边栏调整至顶部");
             _window?.AppBar?.ChangeAppBarEdge(AppBarConstants.ABE_TOP);
         }
-        else
+        else if (_islandPosition == SidebarPosition.Bottom)
         {
             _logger.LogInformation("正在将边栏调整至底部");
             _window?.AppBar?.ChangeAppBarEdge(AppBarConstants.ABE_BOTTOM);
         }
+        OnIslandHeightChanged(); // to prevent the window going out from the AppBar
     }
     
     public SidebarWindowViewModel(SidebarWindow window)
@@ -101,14 +104,37 @@ public class SidebarWindowViewModel : ObservableObject
         {
             _window.Close();
         };
-        IsSyncing = true;
+        if (GlobalConstants.Settings != null)
+        {
+            IsSyncing = GlobalConstants.Settings.IsSyncing;
+            if (!GlobalConstants.Settings.IsSyncing)
+            {
+                UpdateAppBarFromSettings();
+            }
+        }
+    }
+
+    public void UpdateAppBarFromSettings()
+    {
+        _logger ??= IAppHost.GetService<ILogger<SidebarWindowViewModel>>();
+        _logger.LogInformation("正在从设置类更新边栏属性");
+        if (_isSyncing || GlobalConstants.Settings == null) return;
+        IslandHeight = GlobalConstants.Settings.Height;
+        IslandPosition = GlobalConstants.Settings.Position;
     }
     
     public void ForceResetAppBar()
     {
         _logger ??= IAppHost.GetService<ILogger<SidebarWindowViewModel>>();
         _logger.LogInformation("正在强制重置 AppBar");
-        _window?.AppBar?.ChangeAppBarEdge(_islandPosition ? AppBarConstants.ABE_TOP : AppBarConstants.ABE_BOTTOM);
+        if (_islandPosition == SidebarPosition.Top)
+        {
+            _window?.AppBar?.ChangeAppBarEdge(AppBarConstants.ABE_TOP);
+        }
+        else if (_islandPosition == SidebarPosition.Bottom)
+        {
+            _window?.AppBar?.ChangeAppBarEdge(AppBarConstants.ABE_BOTTOM);
+        }
     }
 
     private void StartSyncing()
@@ -117,6 +143,11 @@ public class SidebarWindowViewModel : ObservableObject
         {
             GlobalConstants.LessonsService.PreMainTimerTicked += IslandHeightAndPositionSyncer;
         }
+
+        if (GlobalConstants.Settings != null)
+        {
+            GlobalConstants.Settings.IsSyncing = true;
+        }
     }
     
     private void StopSyncing()
@@ -124,6 +155,11 @@ public class SidebarWindowViewModel : ObservableObject
         if (GlobalConstants.LessonsService != null)
         {
             GlobalConstants.LessonsService.PreMainTimerTicked -= IslandHeightAndPositionSyncer;
+        }
+        UpdateAppBarFromSettings();
+        if (GlobalConstants.Settings != null)
+        {
+            GlobalConstants.Settings.IsSyncing = false;
         }
     }
     
@@ -136,12 +172,17 @@ public class SidebarWindowViewModel : ObservableObject
                 if (_mainWindow != null)
                     if (_mainWindow.ViewModel.IsEditMode)
                     {
-                        IslandHeight = 0;
+                        //IslandHeight = 0;
+                        if (_window != null)
+                        {
+                            // idk why the sidebar window loses it's topmost property at the edit mode
+                            _window.RefreshTopmost();
+                        }
                     }
                     else
                     {
                         // WDL = 0/1/2 => Top; WDL = 3/4/5 => Bottom.
-                        IslandPosition = (_mainWindow.ViewModel.Settings.WindowDockingLocation < 3);
+                        IslandPosition = (_mainWindow.ViewModel.Settings.WindowDockingLocation < 3) ? SidebarPosition.Top : SidebarPosition.Bottom;
                         IslandHeight = GetIslandHeight(_mainWindow);
                     }
             }
@@ -159,13 +200,13 @@ public class SidebarWindowViewModel : ObservableObject
         var workingRoot = mainWindow.FindControl<Panel>("WorkingRoot");
         if (workingRoot == null) return 0;
         mainWindow.UpdateLayout();
-        if (_islandPosition)
+        if (_islandPosition == SidebarPosition.Top)
         {
             var bottomRelative = new Point(0, workingRoot.Bounds.Bottom); 
             var screenBottom = mainWindow.PointToScreen(bottomRelative);
             return screenBottom.Y;
         }
-        else
+        else if (_islandPosition == SidebarPosition.Bottom)
         {
             var topPoint = new Point(0, workingRoot.Bounds.Top);
             var screenPos = mainWindow.PointToScreen(topPoint);
@@ -173,6 +214,11 @@ public class SidebarWindowViewModel : ObservableObject
             var screen = screens.ScreenFromWindow(mainWindow);
             if (screen == null) return 0;
             return screen.Bounds.Bottom - screenPos.Y;
+        }
+        else
+        {
+            //Console.WriteLine("WTF is that _islandPosition become the third value of SP!?");
+            return 0;
         }
     }
 }

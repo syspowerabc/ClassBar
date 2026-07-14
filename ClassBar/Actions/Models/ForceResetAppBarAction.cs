@@ -1,4 +1,5 @@
 ﻿using ClassBar.Shared;
+using ClassBar.Views;
 using ClassIsland.Core.Abstractions.Automation;
 using ClassIsland.Core.Attributes;
 using ClassIsland.Shared;
@@ -15,7 +16,7 @@ public class ForceResetAppBarAction : ActionBase
         base.OnInvoke();
         _logger = IAppHost.GetService<ILogger<IslandSyncingSwitchAction>>();
         _logger.LogInformation("尝试通过行动强制重置 AppBar...");
-        GlobalConstants.SidebarWindowViewModel?.ForceResetAppBar();
+        GlobalConstants.ResetSidebarWindow();
         return Task.CompletedTask;
     }
 }
