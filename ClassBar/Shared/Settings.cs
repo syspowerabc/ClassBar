@@ -44,24 +44,24 @@ public partial class Settings : ObservableRecipient
     {
         get
         {
-            WindowTransparencyLevel retval;
+            WindowTransparencyLevel returnValue;
             switch (Style)
             {
                 case SidebarMaterial.None:
-                    retval = WindowTransparencyLevel.None; break;
+                    returnValue = WindowTransparencyLevel.None; break;
                 case SidebarMaterial.Mica:
-                    retval = WindowTransparencyLevel.Mica; break;
+                    returnValue = WindowTransparencyLevel.Mica; break;
                 case SidebarMaterial.Acrylic:
-                    retval = WindowTransparencyLevel.AcrylicBlur;  break;
+                    returnValue = WindowTransparencyLevel.AcrylicBlur;  break;
                 case SidebarMaterial.Blur:
-                    retval = WindowTransparencyLevel.Blur; break;
+                    returnValue = WindowTransparencyLevel.Blur; break;
                 case SidebarMaterial.Transparent:
-                    retval = WindowTransparencyLevel.Transparent; break;
+                    returnValue = WindowTransparencyLevel.Transparent; break;
                 default:
-                    retval = WindowTransparencyLevel.None; break;
+                    returnValue = WindowTransparencyLevel.None; break;
             }
             
-            return [retval];
+            return [returnValue];
         }
     }
 
