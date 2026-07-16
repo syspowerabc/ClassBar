@@ -7,7 +7,7 @@ namespace ClassBar.Shared;
 
 public partial class Settings : ObservableRecipient
 {
-    [ObservableProperty] private int _height = 0;
+    [ObservableProperty] private int _height = 40;
     [ObservableProperty] private SidebarPosition _position = SidebarPosition.Top; 
     [ObservableProperty] private Color _color = new Color(255, 0, 0, 0);
     [ObservableProperty] private SidebarMaterial _style = SidebarMaterial.None;
