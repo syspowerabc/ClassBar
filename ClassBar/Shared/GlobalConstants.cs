@@ -3,6 +3,7 @@ using ClassBar.ViewModels;
 using ClassBar.Views;
 using ClassIsland.Core.Abstractions;
 using ClassIsland.Core.Abstractions.Services;
+using ClassIsland.Shared.Helpers;
 
 namespace ClassBar.Shared;
 
@@ -24,6 +25,12 @@ public static class GlobalConstants
             SidebarWindow = new SidebarWindow();
             SidebarWindow.Show();
         }
+    }
+
+    public static void SaveSettings()
+    {
+        if (Settings != null && Plugin != null)
+            ConfigureFileHelper.SaveConfig<Settings>(Path.Combine(Plugin.PluginConfigFolder, "Settings.json"), Settings);
     }
     
     public static ILessonsService? LessonsService;

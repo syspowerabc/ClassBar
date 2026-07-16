@@ -119,7 +119,10 @@ public partial class SidebarWindowViewModel : ObservableObject
         _logger ??= IAppHost.GetService<ILogger<SidebarWindowViewModel>>();
         _logger.LogInformation("正在从设置类更新边栏属性");
         if (_isSyncing || GlobalConstants.Settings == null) return;
-        IslandHeight = GlobalConstants.Settings.Height;
+        Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            IslandHeight = GlobalConstants.Settings.Height;
+        });
         IslandPosition = GlobalConstants.Settings.Position;
     }
     
@@ -146,7 +149,7 @@ public partial class SidebarWindowViewModel : ObservableObject
 
         if (GlobalConstants.Settings != null)
         {
-            GlobalConstants.Settings.IsSyncing = true;
+            //GlobalConstants.Settings.IsSyncing = true;
         }
     }
     
@@ -159,7 +162,7 @@ public partial class SidebarWindowViewModel : ObservableObject
         UpdateAppBarFromSettings();
         if (GlobalConstants.Settings != null)
         {
-            GlobalConstants.Settings.IsSyncing = false;
+            //GlobalConstants.Settings.IsSyncing = false;
         }
     }
     
@@ -206,7 +209,8 @@ public partial class SidebarWindowViewModel : ObservableObject
             var screenBottom = mainWindow.PointToScreen(bottomRelative);
             return screenBottom.Y;
         }
-        else if (_islandPosition == SidebarPosition.Bottom)
+
+        if (_islandPosition == SidebarPosition.Bottom)
         {
             var topPoint = new Point(0, workingRoot.Bounds.Top);
             var screenPos = mainWindow.PointToScreen(topPoint);

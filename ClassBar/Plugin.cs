@@ -10,6 +10,7 @@ using ClassIsland.Core.Attributes;
 using ClassIsland.Core.Extensions.Registry;
 using ClassIsland.Core.Models.Automation;
 using ClassIsland.Shared;
+using ClassIsland.Shared.Helpers;
 using DynamicData;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -29,6 +30,12 @@ public class Plugin : PluginBase
 
         GlobalConstants.Plugin = this;
         GlobalConstants.Settings = Settings = new Settings();
+        GlobalConstants.Settings = Settings = ConfigureFileHelper.LoadConfig<Settings>(Path.Combine(PluginConfigFolder, "Settings.json"));
+        AppBase.Current.AppStopping += (s, e) =>
+        {
+            //ConfigureFileHelper.SaveConfig<ClassBar.Shared.GlobalConstants.Settings>(Path.Combine(PluginConfigFolder, "Settings.json"), Settings);
+            GlobalConstants.SaveSettings();
+        };
         
         // 构建菜单
         IActionService.ActionMenuTree.Add(new ActionMenuTreeGroup("ClassBar 设置", "\uF483"));
