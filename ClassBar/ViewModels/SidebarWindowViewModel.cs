@@ -74,7 +74,7 @@ public partial class SidebarWindowViewModel : ObservableObject
         _logger.LogInformation($"正在将边栏高度设为 {_islandHeight}");
         if (_window != null)
         {
-            _window.AppBar?.UpdatePosition(_islandHeight);
+            _window.AppBar?.SetBarSize(_islandHeight);
         }
         
     }
@@ -85,12 +85,12 @@ public partial class SidebarWindowViewModel : ObservableObject
         if (_islandPosition == SidebarPosition.Top)
         {
             _logger.LogInformation("正在将边栏调整至顶部");
-            _window?.AppBar?.ChangeAppBarEdge(AppBarConstants.ABE_TOP);
+            _window?.AppBar?.SetEdge(AppBarHelper.AppBarEdges.ABE_TOP);
         }
         else if (_islandPosition == SidebarPosition.Bottom)
         {
             _logger.LogInformation("正在将边栏调整至底部");
-            _window?.AppBar?.ChangeAppBarEdge(AppBarConstants.ABE_BOTTOM);
+            _window?.AppBar?.SetEdge(AppBarHelper.AppBarEdges.ABE_BOTTOM);
         }
         OnIslandHeightChanged(); // to prevent the window going out from the AppBar
     }
@@ -132,11 +132,11 @@ public partial class SidebarWindowViewModel : ObservableObject
         _logger.LogInformation("正在强制重置 AppBar");
         if (_islandPosition == SidebarPosition.Top)
         {
-            _window?.AppBar?.ChangeAppBarEdge(AppBarConstants.ABE_TOP);
+            _window?.AppBar?.SetEdge(AppBarHelper.AppBarEdges.ABE_TOP);
         }
         else if (_islandPosition == SidebarPosition.Bottom)
         {
-            _window?.AppBar?.ChangeAppBarEdge(AppBarConstants.ABE_BOTTOM);
+            _window?.AppBar?.SetEdge(AppBarHelper.AppBarEdges.ABE_BOTTOM);
         }
     }
 

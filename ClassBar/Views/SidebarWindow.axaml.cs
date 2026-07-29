@@ -21,13 +21,13 @@ public partial class SidebarWindow : Window
     private void OnOpened(object? sender, EventArgs e)
     {
         Height = 0;
-        AppBar = new AppBarHelper(this);
-        AppBar.Register(AppBarConstants.ABE_TOP, height: 0);
+        AppBar = new AppBarHelper(this, AppBarHelper.AppBarEdges.ABE_TOP, 0);
+        AppBar.Register();
         GlobalConstants.SidebarWindowViewModel = new SidebarWindowViewModel(this);
     }
     private void OnClosing(object? sender, EventArgs e)
     {
-        AppBar?.Dispose();
+        AppBar?.Unregister();
         if (GlobalConstants.SidebarWindowViewModel != null)
             GlobalConstants.SidebarWindowViewModel.IsSyncing = false;
     }
@@ -41,11 +41,11 @@ public partial class SidebarWindow : Window
         Topmost = false; Topmost = true;
     }
 
-    public void DebugOutput()
-    {
-        Console.WriteLine($"TransparencyLevelHint: {this.TransparencyLevelHint}, Background: {this.Background?.ToString() ?? "null"}, Block.Fill: {Block.Fill?.ToString() ?? "null"}");
-        Console.WriteLine($"IslandMaterial: {GlobalConstants.Settings?.IslandMaterial}");
-        Console.WriteLine($"TransparencyLevelHint: {string.Join(", ", this.TransparencyLevelHint ?? Array.Empty<WindowTransparencyLevel>())}.");
-        
-    }
+    // public void DebugOutput()
+    // {
+    //     Console.WriteLine($"TransparencyLevelHint: {this.TransparencyLevelHint}, Background: {this.Background?.ToString() ?? "null"}, Block.Fill: {Block.Fill?.ToString() ?? "null"}");
+    //     Console.WriteLine($"IslandMaterial: {GlobalConstants.Settings?.IslandMaterial}");
+    //     Console.WriteLine($"TransparencyLevelHint: {string.Join(", ", this.TransparencyLevelHint ?? Array.Empty<WindowTransparencyLevel>())}.");
+    //     
+    // }
 }
