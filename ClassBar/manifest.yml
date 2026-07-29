@@ -8,6 +8,11 @@ name: ClassBar
 description: 给 CI 划一块屏幕
 entranceAssembly: "ClassBar.dll"
 url: https://github.com/syspowerabc/ClassBar
-version: 0.0.0.1
+version: 0.1.0.0
 apiVersion: 2.0.0.0
 author: System Power
+repoOwner: syspowerabc
+repoName: ClassBar
+assetsRoot: master/ClassBar
+supportedOSPlatforms: 
+  - Windows
