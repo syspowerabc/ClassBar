@@ -69,6 +69,9 @@ public class AppBarHelper
     public const uint SWP_NOSENDCHANGING = 0x0400;
     private const int SW_HIDE = 0;
     private const int SW_SHOW = 5;
+    private const int GWL_EXSTYLE = -20;
+    private const int WS_EX_TOOLWINDOW = 0x00000080;
+    private const int WS_EX_APPWINDOW = 0x00040000;
 
     [DllImport("shell32.dll", SetLastError = true)]
     public static extern IntPtr SHAppBarMessage(int dwMessage, ref APPBARDATA pData);
@@ -88,6 +91,12 @@ public class AppBarHelper
     
     [DllImport("user32.dll")]
     private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
     
     #endregion
     
@@ -130,6 +139,14 @@ public class AppBarHelper
 
         if (_isRegistered)
         {
+            // 2. ★ 关键：从 Alt+Tab 中隐藏窗口 ★
+            int exStyle = GetWindowLong(_hWnd, GWL_EXSTYLE);
+            // 移除 WS_EX_APPWINDOW（默认会显示在 Alt+Tab）
+            exStyle &= ~WS_EX_APPWINDOW;
+            // 添加 WS_EX_TOOLWINDOW（工具窗口，不会出现在 Alt+Tab）
+            exStyle |= WS_EX_TOOLWINDOW;
+            SetWindowLong(_hWnd, GWL_EXSTYLE, exStyle);
+            
             ApplyPositionAndSize();
             SubclassWindow();
         }
