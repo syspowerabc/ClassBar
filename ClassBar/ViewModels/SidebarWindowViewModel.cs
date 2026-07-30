@@ -92,7 +92,7 @@ public partial class SidebarWindowViewModel : ObservableObject
             _logger.LogInformation("正在将边栏调整至底部");
             _window?.AppBar?.SetEdge(AppBarHelper.AppBarEdges.ABE_BOTTOM);
         }
-        OnIslandHeightChanged(); // to prevent the window going out from the AppBar
+        //OnIslandHeightChanged(); // to prevent the window going out from the AppBar
     }
     
     public SidebarWindowViewModel(SidebarWindow window)
@@ -202,27 +202,27 @@ public partial class SidebarWindowViewModel : ObservableObject
         if (mainWindow == null) return 0;
         var workingRoot = mainWindow.FindControl<Panel>("WorkingRoot");
         if (workingRoot == null) return 0;
+        var screen = mainWindow.Screens.ScreenFromWindow(mainWindow);
+        if (screen == null) return 0;
         mainWindow.UpdateLayout();
+        
         if (_islandPosition == SidebarPosition.Top)
         {
             var bottomRelative = new Point(0, workingRoot.Bounds.Bottom); 
             var screenBottom = mainWindow.PointToScreen(bottomRelative);
-            return screenBottom.Y;
+            var workAreaOffset = screen.WorkingArea.TopLeft;
+            return screenBottom.Y - workAreaOffset.Y;
         }
 
         if (_islandPosition == SidebarPosition.Bottom)
         {
             var topPoint = new Point(0, workingRoot.Bounds.Top);
             var screenPos = mainWindow.PointToScreen(topPoint);
-            var screens = mainWindow.Screens;
-            var screen = screens.ScreenFromWindow(mainWindow);
-            if (screen == null) return 0;
-            return screen.Bounds.Bottom - screenPos.Y;
+            var workAreaOffset = screen.WorkingArea.BottomLeft;
+            var ih = workAreaOffset.Y - screenPos.Y;
+            return ih;
         }
-        else
-        {
-            //Console.WriteLine("WTF is that _islandPosition become the third value of SP!?");
-            return 0;
-        }
+
+        return 0;
     }
 }
