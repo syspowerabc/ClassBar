@@ -23,8 +23,10 @@
         MinWidth="0"
         MinHeight="0"
         Topmost="True">
-        <Window.DataContext>
-                <x:Static Member="local:GlobalConstants.Settings" />
-        </Window.DataContext>
-        <Rectangle x:Name="Block" Fill="{Binding ColorBrush}"></Rectangle>
+    <Window.DataContext>
+        <x:Static Member="local:GlobalConstants.Settings" />
+    </Window.DataContext>
+    <Border Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+        <Rectangle x:Name="Block" Fill="{Binding ColorBrush}"/>
+    </Border>
 </Window>
