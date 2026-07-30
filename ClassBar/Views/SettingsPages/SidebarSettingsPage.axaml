@@ -21,16 +21,17 @@
             </fa:SettingsExpander>
             <fa:SettingsExpander IconSource="{ci:FluentIconSource &#xE1B1;}"
                                  Header="边栏高度"
-                                 Description="单位为物理像素；仅在“同步主界面”关闭时生效">
+                                 Description="单位为物理像素；仅在“同步主界面”关闭时生效"
+                                 IsExpanded="True">
                 <fa:SettingsExpander.Footer>
                     <StackPanel Orientation="Horizontal">
                         <NumericUpDown Value="{Binding Height}" ValueChanged="NumericUpDown_OnValueChanged" Minimum="0" ParsingNumberStyle="Integer"/>
-                        <ci:AnimatedIconButton Glyph="&#xF431;" Text="请谨慎调节这个值，过高的边栏很可能造成工作区过小而导致电脑不能正常使用"></ci:AnimatedIconButton>
-                        
                     </StackPanel>
                 </fa:SettingsExpander.Footer>
+                <fa:SettingsExpanderItem IconSource="{ci:FluentIconSource &#xF431;}">
+                    <TextBlock Text="请谨慎调节这个值，过高的边栏很可能造成工作区过小而导致电脑不能正常使用"/>
+                </fa:SettingsExpanderItem>
             </fa:SettingsExpander>
-            <ci:IconText Glyph="&#xF431;" Text="请谨慎调节这个值，过高的边栏很可能造成工作区过小而导致电脑不能正常使用" FontSize="12" Foreground="#888888"/>
             <fa:SettingsExpander IconSource="{ci:FluentIconSource &#xE51E;}"
                                  Header="边栏颜色"
                                  Description="修改颜色的透明度以实现半透明边栏">
