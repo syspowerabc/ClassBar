@@ -18,19 +18,23 @@ public partial class SidebarWindow : Window
         Activated += OnActivated;
         
     }
+    
     private void OnOpened(object? sender, EventArgs e)
     {
         Height = 0;
         AppBar = new AppBarHelper(this, AppBarHelper.AppBarEdges.ABE_TOP, 0);
         AppBar.Register();
+        RefreshTopmost();
         GlobalConstants.SidebarWindowViewModel = new SidebarWindowViewModel(this);
     }
+    
     private void OnClosing(object? sender, EventArgs e)
     {
         AppBar?.Unregister();
         if (GlobalConstants.SidebarWindowViewModel != null)
             GlobalConstants.SidebarWindowViewModel.IsSyncing = false;
     }
+    
     private void OnActivated(object? sender, EventArgs e)
     {
         GlobalConstants.MainWindow?.Activate();
