@@ -32,9 +32,6 @@
                 <ComboBoxItem>
                     <TextBlock>不作更改</TextBlock>
                 </ComboBoxItem>
-                <ComboBoxItem>
-                    <TextBlock>同步主界面</TextBlock>
-                </ComboBoxItem>
             </ComboBox>
             <ColorPicker Margin="4" Color="{Binding Settings.Color.Value}" IsVisible="{Binding Settings.Color.ModeBool}"></ColorPicker>
         </StackPanel>
