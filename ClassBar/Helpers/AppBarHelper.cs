@@ -67,6 +67,7 @@ public class AppBarHelper
     private const int SWP_NOZORDER = 0x0004;
     private const int SWP_NOACTIVATE = 0x0010;
     public const uint SWP_NOSENDCHANGING = 0x0400;
+    private const int SWP_NOOWNERZORDER = 0x0200;
     private const int SW_HIDE = 0;
     private const int SW_SHOW = 5;
     private const int GWL_EXSTYLE = -20;
@@ -146,6 +147,9 @@ public class AppBarHelper
             // 添加 WS_EX_TOOLWINDOW（工具窗口，不会出现在 Alt+Tab）
             exStyle |= WS_EX_TOOLWINDOW;
             SetWindowLong(_hWnd, GWL_EXSTYLE, exStyle);
+            
+            SetWindowPos(_hWnd, HWND_TOPMOST, 0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             
             ApplyPositionAndSize();
             SubclassWindow();
@@ -228,8 +232,18 @@ public class AppBarHelper
     
     private void HandleFullScreenApp(bool isOpening)
     {
-        SetWindowPos(_hWnd, isOpening ? HWND_BOTTOM : HWND_TOPMOST, 0, 0, 0, 0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        if (isOpening)
+        {
+            // 全屏应用打开时，不改变Z序，只确保不遮挡
+            SetWindowPos(_hWnd, HWND_BOTTOM, 0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        }
+        else
+        {
+            // 全屏应用关闭后，恢复置顶但不要强制
+            SetWindowPos(_hWnd, HWND_TOPMOST, 0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        }
     }
     
     private void HandleWindowArrange(bool isArranging)
@@ -333,7 +347,7 @@ public class AppBarHelper
         
         SetWindowPos(
             _hWnd, 
-            IntPtr.Zero,   // 无效，因为 SWP_NOZORDER 生效
+            HWND_TOPMOST,   // 无效，因为 SWP_NOZORDER 生效
             x, y, width, height,
             SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOSENDCHANGING
         );
