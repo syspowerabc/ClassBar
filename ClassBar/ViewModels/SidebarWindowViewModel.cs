@@ -68,6 +68,8 @@ public partial class SidebarWindowViewModel : ObservableObject
         }
     }
 
+    public int MainWindowHeight => GetIslandHeight(_mainWindow);
+
     private void OnIslandHeightChanged()
     {
         _logger ??= IAppHost.GetService<ILogger<SidebarWindowViewModel>>();
