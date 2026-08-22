@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace ClassBar.Actions.Settings;
 
-public enum SetterMode { Manual, Syncing, NoChange }
+public enum SetterMode { Manual, NoChange, Syncing }
 
 public class PropertySetter<T> : INotifyPropertyChanged
 {
