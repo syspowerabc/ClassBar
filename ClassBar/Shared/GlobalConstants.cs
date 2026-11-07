@@ -20,7 +20,7 @@ public static class GlobalConstants
     {
         if (SidebarWindow != null)
         {
-            SidebarWindow.Close();
+            SidebarWindow.CloseSidebar();
             SidebarWindowViewModel = null;
             SidebarWindow = new SidebarWindow();
             SidebarWindow.Show();

@@ -104,7 +104,7 @@ public partial class SidebarWindowViewModel : ObservableObject
         _mainWindow = GlobalConstants.MainWindow;
         AppBase.Current.AppStopping += (_, _) =>
         {
-            _window.Close();
+            _window.CloseSidebar();
         };
         if (GlobalConstants.Settings != null)
         {
